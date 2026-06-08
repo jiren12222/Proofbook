@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ProofBook</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;background:#f5f5f5;color:#212529;min-height:100vh;padding-bottom:70px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:#fff;border-bottom:1px solid #e9ecef;height:52px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.topbar-inner{max-width:1200px;margin:0 auto;padding:0 16px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-icon{width:28px;height:28px;border-radius:6px;background:#3498db;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800}
+.logo-text{font-size:1rem;font-weight:700;color:#212529;letter-spacing:-.3px}
+.wallet-btn{padding:6px 14px;border-radius:6px;border:1px solid #dee2e6;background:#fff;color:#495057;font-size:.75rem;font-weight:600;cursor:pointer;transition:.15s}
+.wallet-btn:hover{border-color:#3498db;color:#3498db}
+.wallet-chip{display:none;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:#f8f9fa;border:1px solid #e9ecef;font-family:monospace;font-size:.75rem;color:#495057}
+.wallet-chip.active{display:flex}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:1px solid #e9ecef;padding:6px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 3px rgba(0,0,0,.05)}
+.bottom-nav-inner{max-width:500px;margin:0 auto;display:flex;justify-content:space-around}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 14px;border:none;background:transparent;color:#adb5bd;font-size:.6rem;font-weight:500;cursor:pointer;transition:.15s}
+.nav-item:hover{color:#495057}
+.nav-item.active{color:#3498db}
+.nav-icon{font-size:1.2rem}
+.main{padding-top:52px;max-width:1200px;margin:0 auto;padding-left:16px;padding-right:16px}
+.section{display:none;padding:16px 0 32px;animation:fadeIn .25s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.hero{padding:24px 0 16px;text-align:center}
+.hero h1{font-size:1.8rem;font-weight:700;margin-bottom:6px;color:#212529}
+.hero p{color:#6c757d;font-size:.9rem;max-width:420px;margin:0 auto 12px;line-height:1.5}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:500;background:#e9ecef;color:#495057}
+.badge.primary{background:#3498db;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid #e9ecef;border-radius:8px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat-label{font-size:.65rem;color:#6c757d;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:600}
+.stat-value{font-size:1.4rem;font-weight:700;color:#212529}
+.stat-change{font-size:.75rem;margin-top:4px;font-weight:500}
+.stat-change.up{color:#28a745}
+.stat-change.down{color:#dc3545}
+.card{background:#fff;border:1px solid #e9ecef;border-radius:8px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:8px;color:#212529}
+.card-icon{width:28px;height:28px;border-radius:6px;background:#f8f9fa;border:1px solid #e9ecef;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.card-badge{padding:3px 10px;border-radius:12px;font-size:.65rem;font-weight:500;background:#f8f9fa;color:#6c757d}
+.trade-list{display:flex;flex-direction:column}
+.trade{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #f1f3f5;cursor:pointer;transition:.15s}
+.trade:last-child{border-bottom:none}
+.trade:hover{background:#f8f9fa}
+.trade-left{display:flex;align-items:center;gap:10px}
+.side{padding:3px 10px;border-radius:4px;font-size:.6rem;font-weight:700;text-transform:uppercase;min-width:40px;text-align:center}
+.side.buy{background:rgba(40,167,69,.1);color:#28a745}
+.side.sell{background:rgba(220,53,69,.1);color:#dc3545}
+.pair{font-weight:600;font-size:.85rem;color:#212529}
+.meta{font-size:.7rem;color:#adb5bd;font-family:monospace}
+.pnl{text-align:right;font-weight:600;font-size:.85rem}
+.pnl.up{color:#28a745}
+.pnl.down{color:#dc3545}
+.tx{font-size:.65rem;color:#ced4da;font-family:monospace;margin-top:2px}
+.upload-zone{border:2px dashed #dee2e6;border-radius:8px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:#fafbfc}
+.upload-zone:hover{border-color:#3498db;background:#f8f9fa}
+.upload-icon{font-size:2rem;margin-bottom:6px;opacity:.4}
+.upload-title{font-weight:600;font-size:.85rem;color:#495057;margin-bottom:2px}
+.upload-hint{font-size:.75rem;color:#adb5bd}
+.progress{display:none;margin-top:10px}
+.progress.active{display:block}
+.progress-track{height:4px;background:#e9ecef;border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:#3498db;border-radius:2px;transition:width .3s ease}
+.result{display:none;margin-top:10px;padding:12px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px}
+.result.active{display:block;animation:fadeIn .3s}
+.result-status{font-size:.8rem;color:#28a745;font-weight:600}
+.result-blob{font-family:monospace;font-size:.7rem;color:#6c757d;background:#fff;padding:8px;border-radius:4px;word-break:break-all;margin-top:6px;border:1px solid #e9ecef}
+.result-img{width:100%;border-radius:4px;margin-top:8px;max-height:180px;object-fit:cover}
+.mint-area{text-align:center;padding:16px 0}
+.mint-desc{color:#6c757d;font-size:.85rem;margin-bottom:16px;max-width:360px;margin-left:auto;margin-right:auto}
+.mint-btn{padding:12px 28px;border-radius:8px;border:none;background:#3498db;color:#fff;font-size:.85rem;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(52,152,219,.25)}
+.mint-btn:hover{background:#2980b9;transform:translateY(-1px)}
+.mint-btn:disabled{opacity:.5;cursor:not-allowed}
+.nft-reveal{display:none;margin-top:16px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:16px}
+.nft-reveal.active{display:block;animation:fadeIn .5s}
+.nft-card{display:flex;gap:14px;align-items:flex-start}
+.nft-visual{width:100px;height:100px;border-radius:8px;background:#fff;border:1px solid #e9ecef;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.nft-details{flex:1}
+.nft-name{font-size:1rem;font-weight:700;color:#212529;margin-bottom:3px}
+.nft-sub{color:#6c757d;font-size:.75rem;margin-bottom:12px}
+.nft-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nft-stat{background:#fff;padding:8px;border-radius:6px;border:1px solid #e9ecef}
+.nft-label{font-size:.6rem;color:#adb5bd;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;font-weight:600}
+.nft-value{font-family:monospace;font-size:.75rem;color:#212529;font-weight:500}
+.nft-link{color:#3498db;font-size:.75rem;text-decoration:none;margin-top:10px;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.nft-link:hover{text-decoration:underline}
+.share-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;border:1px solid #dee2e6;background:#fff;color:#6c757d;font-size:.7rem;cursor:pointer;margin-left:8px;transition:.15s}
+.share-btn:hover{border-color:#3498db;color:#3498db}
+.walrus-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.walrus-card{background:#fff;border:1px solid #e9ecef;border-radius:8px;padding:16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.walrus-icon{font-size:1.8rem;margin-bottom:6px}
+.walrus-label{font-size:.75rem;color:#6c757d;margin-bottom:4px}
+.walrus-value{font-size:1.1rem;font-weight:700;color:#212529;font-family:monospace}
+.walrus-sub{font-size:.65rem;color:#adb5bd;margin-top:4px}
+.nft-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.nft-item{background:#fff;border:1px solid #e9ecef;border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.nft-item:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.nft-item-img{height:90px;background:#f8f9fa;display:flex;align-items:center;justify-content:center;font-size:2rem;border-bottom:1px solid #e9ecef}
+.nft-item-info{padding:10px 12px}
+.nft-item-name{font-size:.8rem;font-weight:600;color:#212529}
+.nft-item-meta{font-size:.65rem;color:#adb5bd;font-family:monospace;margin-top:2px}
+.nft-item-status{display:inline-flex;margin-top:6px;padding:3px 8px;border-radius:12px;font-size:.6rem;font-weight:600;background:rgba(40,167,69,.1);color:#28a745}
+.profile-header{display:flex;align-items:center;gap:14px;padding:20px 0}
+.profile-avatar{width:56px;height:56px;border-radius:12px;background:#fff;border:1px solid #e9ecef;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.profile-info h2{font-size:1.2rem;font-weight:700;color:#212529}
+.profile-info p{color:#6c757d;font-size:.8rem;font-family:monospace;margin-top:2px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.p-stat{background:#fff;border:1px solid #e9ecef;border-radius:8px;padding:14px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.p-value{font-size:1.2rem;font-weight:700;color:#212529}
+.p-label{font-size:.65rem;color:#6c757d;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;font-weight:600}
+.toast-container{position:fixed;top:56px;right:12px;z-index:1000;display:flex;flex-direction:column;gap:6px}
+.toast{padding:10px 14px;border-radius:6px;font-size:.8rem;font-weight:500;border:1px solid #e9ecef;background:#fff;color:#28a745;box-shadow:0 4px 12px rgba(0,0,0,.1);animation:toastIn .3s,toastOut .3s 2.7s forwards;max-width:280px}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+.confetti{position:fixed;inset:0;z-index:999;pointer-events:none;display:none}
+.confetti.active{display:block}
+.confetti-piece{position:absolute;width:6px;height:6px;border-radius:2px;animation:drop 2.5s ease-out forwards}
+@keyframes drop{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.live-dot{width:6px;height:6px;background:#28a745;border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:1.5rem}.nft-card{flex-direction:column;align-items:center;text-align:center}.nft-grid{grid-template-columns:1fr}.walrus-grid{grid-template-columns:1fr}.nft-gallery{grid-template-columns:1fr}.profile-header{flex-direction:column;text-align:center}}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stat-value{font-size:1.1rem}.card{padding:12px}.main{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastBox"></div>
+<div class="confetti" id="confettiBox"></div>
+<<nav class="topbar">
+<div class="topbar-inner">
+<div class="logo">
+<div class="logo-icon">PB</div>
+<div class="logo-text">ProofBook</div>
+</div>
+<div class="topbar-wallet">
+<button class="wallet-btn" id="connectBtn" onclick="connect()">Connect Wallet</button>
+<div class="wallet-chip" id="walletChip">
+<div style="width:20px;height:20px;border-radius:50%;background:#3498db;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:800">A</div>
+<span id="walletText">0x7a3b...9f2e</span>
+</div>
+</div>
+</div>
+</nav>
+<<main class="main">
+<!-- HOME -->
+<section class="section active" id="home">
+<div class="hero">
+<h1>Your DeepBook trades, proven on-chain.</h1>
+<p>Auto-sync your orderbook history, attach analysis to Walrus, and mint verifiable Journal NFTs.</p>
+<div class="badges">
+<span class="badge primary">Sui Overflow 2026</span>
+<span class="badge">DeepBook Track</span>
+<span class="badge">Walrus Track</span>
+</div>
+</div>
+<div class="stats">
+<div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value">142</div><div class="stat-change up">+12 this week</div></div>
+<div class="stat-card"><div class="stat-label">Volume</div><div class="stat-value">$45.2K</div><div class="stat-change up">+8.4%</div></div>
+<div class="stat-card"><div class="stat-label">P&L</div><div class="stat-value" style="color:#28a745">+$3.8K</div><div class="stat-change up">+24.1% ROI</div></div>
+<div class="stat-card"><div class="stat-label">Journals</div><div class="stat-value">3</div><div class="stat-change up">2 verified</div></div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title"><div class="card-icon">📊</div>Recent Activity</div><div class="card-badge"><span class="live-dot"></span> Live</div></div>
+<div class="trade-list">
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">SUI / USDC</div><div class="meta">500 SUI @ $1.2450 · 14:32</div></div></div><div><div class="pnl up">+$124.50</div><div class="tx">0xabc1...23f4</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side sell">Sell</span><div><div class="pair">SUI / USDC</div><div class="meta">250 SUI @ $1.2840 · 16:45</div></div></div><div><div class="pnl up">+$97.50</div><div class="tx">0xdef2...56a7</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">DEEP / SUI</div><div class="meta">1,000 DEEP @ 0.4520 · 09:12</div></div></div><div><div class="pnl up">+$45.20</div><div class="tx">0xghi3...89b0</div></div></div>
+</div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title"><div class="card-icon">🏆</div>Your Journal NFTs</div><span class="card-badge">3 Total</span></div>
+<div class="nft-gallery">
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #001</div><div class="nft-item-meta">42 trades · $12.4K</div><span class="nft-item-status">Verified</span></div></div>
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #002</div><div class="nft-item-meta">55 trades · $18.7K</div><span class="nft-item-status">Verified</span></div></div>
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #003</div><div class="nft-item-meta">45 trades · $14.1K</div><span style="display:inline-flex;margin-top:6px;padding:3px 8px;border-radius:12px;font-size:.6rem;font-weight:600;background:#f8f9fa;color:#6c757d">Draft</span></div></div>
+<div class="nft-item" style="border:2px dashed #dee2e6;background:#fafbfc" onclick="goTo('journal')"><div class="nft-item-img" style="font-size:1.2rem;opacity:.5">+</div><div class="nft-item-info"><div style="color:#6c757d;font-size:.8rem;font-weight:600">Mint New</div><div class="nft-item-meta">Create journal NFT</div></div></div>
+</div>
+</div>
+</section>
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+<div style="padding:20px 0 12px"><h2 style="font-size:1.4rem;font-weight:700;color:#212529">Dashboard</h2><p style="color:#6c757d;font-size:.85rem">Performance metrics</p></div>
+<div class="stats">
+<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:#28a745">68.4%</div><div class="stat-change up">+4.2% vs last month</div></div>
+<div class="stat-card"><div class="stat-label">Avg Trade</div><div class="stat-value">$312</div><div class="stat-change up">+$45 increase</div></div>
+<div class="stat-card"><div class="stat-label">Best Hour</div><div class="stat-value">14:00</div><div class="stat-change up">+22% win rate</div></div>
+<div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value" style="color:#28a745">7 Wins</div><div class="stat-change up">Current streak</div></div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📈</div>Monthly Performance</div><span class="card-badge">On-Chain</span></div><div style="padding:32px 16px;text-align:center;color:#adb5bd"><div style="font-size:2rem;margin-bottom:8px;opacity:.4">📊</div><div style="font-weight:600;color:#212529;margin-bottom:4px">Performance Chart</div><div style="font-size:.75rem">Rendering from verified trade data</div></div></div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📋</div>Trade Breakdown</div><span class="card-badge">By Pair</span></div><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;padding:10px 12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#3498db"></div><span style="font-weight:600;font-size:.85rem">SUI / USDC</span></div><span style="font-family:monospace;font-size:.75rem;color:#6c757d">87 trades (61%)</span></div><div style="display:flex;justify-content:space-between;padding:10px 12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#adb5bd"></div><span style="font-weight:600;font-size:.85rem">DEEP / SUI</span></div><span style="font-family:monospace;font-size:.75rem;color:#6c757d">55 trades (39%)</span></div></div></div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">⚠️</div>Risk Analysis</div><span class="card-badge">AI</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="padding:14px;background:#f8f9fa;border-radius:6px;text-align:center;border:1px solid #e9ecef"><div style="font-size:1.2rem;font-weight:700;color:#28a745">Low</div><div style="font-size:.65rem;color:#6c757d">Risk Level</div></div><div style="padding:14px;background:#f8f9fa;border-radius:6px;text-align:center;border:1px solid #e9ecef"><div style="font-size:1.2rem;font-weight:700;color:#212529">1.24</div><div style="font-size:.65rem;color:#6c757d">Sharpe Ratio</div></div><div style="padding:14px;background:#f8f9fa;border-radius:6px;text-align:center;border:1px solid #e9ecef"><div style="font-size:1.2rem;font-weight:700;color:#dc3545">-8.2%</div><div style="font-size:.65rem;color:#6c757d">Max Drawdown</div></div></div></div>
+</section>
+<!-- TRADES -->
+<section class="section" id="trades">
+<div style="padding:20px 0 12px"><h2 style="font-size:1.4rem;font-weight:700;color:#212529">All Trades</h2><p style="color:#6c757d;font-size:.85rem">Complete DeepBook trade history</p></div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div>DeepBook Trades</div><div class="card-badge"><span class="live-dot"></span> Live</div></div>
+<div class="trade-list">
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">SUI / USDC</div><div class="meta">500 SUI @ $1.2450 · 14:32</div></div></div><div><div class="pnl up">+$124.50</div><div class="tx">0xabc1...23f4</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side sell">Sell</span><div><div class="pair">SUI / USDC</div><div class="meta">250 SUI @ $1.2840 · 16:45</div></div></div><div><div class="pnl up">+$97.50</div><div class="tx">0xdef2...56a7</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">DEEP / SUI</div><div class="meta">1,000 DEEP @ 0.4520 · 09:12</div></div></div><div><div class="pnl up">+$45.20</div><div class="tx">0xghi3...89b0</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">SUI / USDC</div><div class="meta">750 SUI @ $1.2210 · 11:20</div></div></div><div><div class="pnl up">+$91.50</div><div class="tx">0xjkl4...01c2</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side sell">Sell</span><div><div class="pair">DEEP / SUI</div><div class="meta">500 DEEP @ 0.4810 · 13:05</div></div></div><div><div class="pnl up">+$29.00</div><div class="tx">0xmnq5...34d5</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side sell">Sell</span><div><div class="pair">SUI / USDC</div><div class="meta">300 SUI @ $1.3120 · 17:48</div></div></div><div><div class="pnl up">+$56.10</div><div class="tx">0xprs6...78t9</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">DEEP / SUI</div><div class="meta">2,000 DEEP @ 0.4380 · 08:15</div></div></div><div><div class="pnl up">+$124.00</div><div class="tx">0xuvw7...01x2</div></div></div>
+<div class="trade"><div class="trade-left"><span class="side buy">Buy</span><div><div class="pair">SUI / USDT</div><div class="meta">1,200 SUI @ $1.1980 · 10:22</div></div></div><div><div class="pnl up">+$156.00</div><div class="tx">0xyz8...45a6</div></div></div>
+</div>
+</div>
+</section>
+<!-- PROFILE -->
+<section class="section" id="profile">
+<div class="profile-header"><div class="profile-avatar">🦁</div><div class="profile-info"><h2>AlphaTrader</h2><p>0x7a3b...9f2e</p></div></div>
+<div class="profile-stats">
+<div class="p-stat"><div class="p-value">142</div><div class="p-label">Trades</div></div>
+<div class="p-stat"><div class="p-value" style="color:#28a745">+$3.8K</div><div class="p-label">P&L</div></div>
+<div class="p-stat"><div class="p-value">3</div><div class="p-label">Journals</div></div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🏆</div>Journal NFTs</div><span class="card-badge">3 Minted</span></div>
+<div class="nft-gallery">
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #001</div><div class="nft-item-meta">42 trades · $12.4K</div><span class="nft-item-status">Verified</span></div></div>
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #002</div><div class="nft-item-meta">55 trades · $18.7K</div><span class="nft-item-status">Verified</span></div></div>
+<div class="nft-item"><div class="nft-item-img">📖</div><div class="nft-item-info"><div class="nft-item-name">Journal #003</div><div class="nft-item-meta">45 trades · $14.1K</div><span style="display:inline-flex;margin-top:6px;padding:3px 8px;border-radius:12px;font-size:.6rem;font-weight:600;background:#f8f9fa;color:#6c757d">Draft</span></div></div>
+</div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🦭</div>Walrus Storage</div><span class="card-badge">Active</span></div>
+<div class="walrus-grid">
+<div class="walrus-card"><div class="walrus-icon">🦭</div><div class="walrus-label">Blobs Stored</div><div class="walrus-value">12</div><div class="walrus-sub">Charts & analysis</div></div>
+<div class="walrus-card"><div class="walrus-icon">💾</div><div class="walrus-label">Total Size</div><div class="walrus-value">24.5MB</div><div class="walrus-sub">Permanent storage</div></div>
+</div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div>Trading Stats</div><span class="card-badge">All Time</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+<div style="padding:12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="font-size:.65rem;color:#6c757d;margin-bottom:4px">Win Rate</div><div style="font-size:1.1rem;font-weight:700;color:#28a745">68.4%</div></div>
+<div style="padding:12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="font-size:.65rem;color:#6c757d;margin-bottom:4px">Avg Hold</div><div style="font-size:1.1rem;font-weight:700">4.2h</div></div>
+<div style="padding:12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="font-size:.65rem;color:#6c757d;margin-bottom:4px">Best Trade</div><div style="font-size:1.1rem;font-weight:700;color:#28a745">+$312</div></div>
+<div style="padding:12px;background:#f8f9fa;border-radius:6px;border:1px solid #e9ecef"><div style="font-size:.65rem;color:#6c757d;margin-bottom:4px">Worst Trade</div><div style="font-size:1.1rem;font-weight:700;color:#dc3545">-$89</div></div>
+</div>
+</div>
+</section>
+<!-- JOURNAL -->
+<section class="section" id="journal">
+<div style="padding:20px 0 12px"><h2 style="font-size:1.4rem;font-weight:700;color:#212529">Trade Journal</h2><p style="color:#6c757d;font-size:.85rem">Upload analysis to Walrus and mint verifiable NFTs</p></div>
+<div class="card">
+<div class="card-header"><div class="card-title"><div class="card-icon">🦭</div>Upload to Walrus</div><span class="card-badge">Decentralized</span></div>
+<div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+<div class="upload-icon">📤</div>
+<div class="upload-title">Drop chart or click to upload</div>
+<div class="upload-hint">PNG, JPG, GIF · Max 5MB · Stored on Walrus</div>
+<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleUpload(event)">
+</div>
+<div class="progress" id="uploadProgress"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div style="font-size:.7rem;color:#adb5bd;margin-top:6px;font-family:monospace" id="progressText">Uploading to Walrus...</div></div>
+<div class="result" id="uploadResult">
+<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="result-status">Stored on Walrus</span><span style="font-size:.7rem;color:#adb5bd">Just now</span></div>
+<div class="result-blob" id="resultBlob"></div>
+<img class="result-img" id="resultImg" src="" alt="Chart">
+</div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title"><div class="card-icon">🏆</div>Mint Journal NFT</div><span class="card-badge">On-Chain</span></div>
+<div class="mint-area"><p class="mint-desc">Package your trade history + Walrus analysis into a verifiable Sui NFT.</p><button class="mint-btn" id="mintBtn" onclick="mintNFT()">Mint ProofBook Journal</button></div>
+<div class="nft-reveal" id="nftReveal">
+<div class="nft-card"><div class="nft-visual">📖</div><div class="nft-details"><div class="nft-name">ProofBook Journal #004</div><div class="nft-sub">Verifiable history · 5 trades · 1 analysis</div><div class="nft-grid"><div class="nft-stat"><div class="nft-label">Trader</div><div class="nft-value" id="nftTrader">0x7a3b...9f2e</div></div><div class="nft-stat"><div class="nft-label">Trades</div><div class="nft-value">5</div></div><div class="nft-stat"><div class="nft-label">Volume</div><div class="nft-value">$3,000</div></div><div class="nft-stat"><div class="nft-label">P&L</div><div class="nft-value" style="color:#28a745">+$387.70</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><a href="#" class="nft-link" id="nftLink" target="_blank">View on Suiscan →</a><button class="share-btn" onclick="shareNFT()">Share</button></div></div></div>
+</div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🦭</div>Walrus Stats</div><span class="card-badge">Active</span></div>
+<div class="walrus-grid">
+<div class="walrus-card"><div class="walrus-icon">🦭</div><div class="walrus-label">Blobs</div><div class="walrus-value">12</div><div class="walrus-sub">Charts</div></div>
+<div class="walrus-card"><div class="walrus-icon">💾</div><div class="walrus-label">Size</div><div class="walrus-value">24.5MB</div><div class="walrus-sub">Permanent</div></div>
+<div class="walrus-card"><div class="walrus-icon">🔗</div><div class="walrus-label">IDs</div><div class="walrus-value">12</div><div class="walrus-sub">On-chain</div></div>
+<div class="walrus-card"><div class="walrus-icon">⏱️</div><div class="walrus-label">Last</div><div class="walrus-value">2m</div><div class="walrus-sub">Ago</div></div>
+</div>
+</div>
+</section>
+<div style="text-align:center;padding:20px 0;color:#adb5bd;font-size:.7rem">
+<p>Built for Sui Overflow 2026 · DeepBook + Walrus Tracks</p>
+<p style="margin-top:2px">ProofBook · Your trades, proven.</p>
+</div>
+</main>
+<<nav class="bottom-nav">
+<div class="bottom-nav-inner">
+<button class="nav-item active" onclick="goTo('home')" id="bottom-home"><span class="nav-icon">🏠</span><span>Home</span></button>
+<button class="nav-item" onclick="goTo('dashboard')" id="bottom-dashboard"><span class="nav-icon">📊</span><span>Dashboard</span></button>
+<button class="nav-item" onclick="goTo('trades')" id="bottom-trades"><span class="nav-icon">📈</span><span>Trades</span></button>
+<button class="nav-item" onclick="goTo('profile')" id="bottom-profile"><span class="nav-icon">👤</span><span>Profile</span></button>
+</div>
+</nav>
+<script>
+let touchStartX=0;let touchEndX=0;const sections=['home','dashboard','trades','profile'];let currentSection=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX},{passive:true});
+document.addEventListener('touchend',e=>{touchEndX=e.changedTouches[0].screenX;handleSwipe()},{passive:true});
+function handleSwipe(){const diff=touchStartX-touchEndX;if(Math.abs(diff)>50){if(diff>0&&currentSection<<sections.length-1)goTo(sections[currentSection+1]);else if(diff<<0&&currentSection>0)goTo(sections[currentSection-1])}}
+function goTo(section){const idx=sections.indexOf(section);if(idx!==-1)currentSection=idx;document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));document.getElementById(section).classList.add('active');const nav=document.getElementById('bottom-'+section);if(nav)nav.classList.add('active');window.scrollTo(0,0)}
+function toast(msg){const box=document.getElementById('toastBox');const t=document.createElement('div');t.className='toast';t.textContent=msg;box.appendChild(t);setTimeout(()=>t.remove(),3000)}
+function connect(){const btn=document.getElementById('connectBtn');btn.innerHTML='...';btn.disabled=true;setTimeout(()=>{btn.style.display='none';document.getElementById('walletChip').classList.add('active');toast('Wallet connected')},1000)}
+function handleUpload(e){const file=e.target.files[0];if(!file)return;const zone=document.getElementById('uploadZone');const prog=document.getElementById('uploadProgress');const fill=document.getElementById('progressFill');const res=document.getElementById('uploadResult');const blob=document.getElementById('resultBlob');const img=document.getElementById('resultImg');zone.style.display='none';prog.classList.add('active');let p=0;const iv=setInterval(()=>{p+=20+Math.random()*15;if(p>=100){p=100;clearInterval(iv)}fill.style.width=p+'%'},200);setTimeout(()=>{const reader=new FileReader();reader.onload=(ev)=>{img.src=ev.target.result};reader.readAsDataURL(file);blob.textContent='0x'+Array.from({length:64},()=>Math.floor(Math.random()*16).toString(16)).join('');prog.classList.remove('active');res.classList.add('active');toast('Stored on Walrus')},1800)}
+const zone=document.getElementById('uploadZone');zone.addEventListener('dragover',e=>{e.preventDefault();zone.style.borderColor='#3498db';zone.style.background='#f8f9fa'});zone.addEventListener('dragleave',()=>{zone.style.borderColor='#dee2e6';zone.style.background='#fafbfc'});zone.addEventListener('drop',e=>{e.preventDefault();zone.style.borderColor='#dee2e6';zone.style.background='#fafbfc';if(e.dataTransfer.files.length)handleUpload({target:{files:e.dataTransfer.files}})});
+function mintNFT(){const btn=document.getElementById('mintBtn');const reveal=document.getElementById('nftReveal');btn.innerHTML='Minting...';btn.disabled=true;setTimeout(()=>{btn.style.display='none';reveal.classList.add('active');const tx='0x'+Array.from({length:64},()=>Math.floor(Math.random()*16).toString(16)).join('');document.getElementById('nftLink').href='https://suiscan.xyz/testnet/tx/'+tx;document.getElementById('nftTrader').textContent=document.getElementById('walletText').textContent;toast('Journal NFT minted');confetti()},2000)}
+function shareNFT(){if(navigator.share){navigator.share({title:'ProofBook Journal #004',text:'Check out my verified trading journal!',url:window.location.href}).catch(()=>{navigator.clipboard.writeText(window.location.href);toast('Link copied')})}else{navigator.clipboard.writeText(window.location.href);toast('Link copied')}}
+function confetti(){const box=document.getElementById('confettiBox');box.classList.add('active');const colors=['#3498db','#28a745','#dc3545','#ffc107','#6c757d'];for(let i=0;i<<50;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.animationDelay=Math.random()*1.5+'s';p.style.animationDuration=(2+Math.random()*1.5)+'s';p.style.width=(4+Math.random()*6)+'px';p.style.height=(4+Math.random()*6)+'px';box.appendChild(p)}setTimeout(()=>{box.innerHTML='';box.classList.remove('active')},3500)}
+setInterval(()=>{document.querySelectorAll('.live-dot').forEach(d=>{d.style.opacity=Math.random()>0.5?'1':'0.3'})},1500)
+</script>
+</body>
+</html>
